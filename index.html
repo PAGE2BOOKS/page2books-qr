@@ -7,15 +7,29 @@
 <script>
   var params = new URLSearchParams(window.location.search);
   var day = params.get('day');
-  
-  fetch('urls.json')
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
+
+  var sheetId = '1Lt8eE6YBV2wHzLwCO-rOW_rkJoy89w6LzsJNW2BDELY';
+  var csvUrl = 'https://docs.google.com/spreadsheets/d/' + sheetId + '/export?format=csv&gid=0';
+
+  fetch(csvUrl)
+    .then(function(res) { return res.text(); })
+    .then(function(csv) {
+      var lines = csv.trim().split('\n');
+      var data = {};
+      for (var i = 1; i < lines.length; i++) {
+        var cols = lines[i].split(',');
+        var id = cols[0].trim().replace(/"/g, '');
+        var url = cols[1].trim().replace(/"/g, '');
+        data[id] = url;
+      }
       if (data[day]) {
         window.location.href = data[day];
       } else {
-        document.body.innerHTML = '해당 날짜를 찾을 수 없습니다.';
+        document.body.innerHTML = '해당 QR을 찾을 수 없습니다.';
       }
+    })
+    .catch(function() {
+      document.body.innerHTML = '데이터를 불러오는 중 오류가 발생했습니다.';
     });
 </script>
 </body>
