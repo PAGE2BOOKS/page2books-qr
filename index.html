@@ -8,20 +8,15 @@
   var params = new URLSearchParams(window.location.search);
   var day = params.get('day');
 
-  var sheetId = '1Lt8eE6YBV2wHzLwCO-rOW_rkJoy89w6LzsJNW2BDELY';
-  var csvUrl = 'https://docs.google.com/spreadsheets/d/' + sheetId + '/export?format=csv&gid=0';
+  var jsonUrl = 'https://opensheet.elk.sh/1Lt8eE6YBV2wHzLwCO-rOW_rkJoy89w6LzsJNW2BDELY/Sheet1';
 
-  fetch(csvUrl)
-    .then(function(res) { return res.text(); })
-    .then(function(csv) {
-      var lines = csv.trim().split('\n');
+  fetch(jsonUrl)
+    .then(function(res) { return res.json(); })
+    .then(function(rows) {
       var data = {};
-      for (var i = 1; i < lines.length; i++) {
-        var cols = lines[i].split(',');
-        var id = cols[0].trim().replace(/"/g, '');
-        var url = cols[1].trim().replace(/"/g, '');
-        data[id] = url;
-      }
+      rows.forEach(function(row) {
+        data[row['ID']] = row['URL'];
+      });
       if (data[day]) {
         window.location.href = data[day];
       } else {
